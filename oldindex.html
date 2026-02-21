@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Online Voting System</title>
+
+  <style>
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+
+  background: linear-gradient(135deg, #ffdc01, #2a5298);
+}
+
+/* Glass Form Container */
+.form-container {
+  backdrop-filter: blur(15px);
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 20px;
+  padding: 40px;
+  width: 380px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white;
+  animation: fadeIn 1s ease-in-out;
+}
+
+/* Fade Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+h2 {
+  margin-bottom: 25px;
+  font-weight: 600;
+}
+
+/* Input Styling */
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 14px;
+  transition: 0.3s;
+}
+
+input::placeholder {
+  color: #eee;
+}
+
+input:focus, select:focus {
+  background: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 0 10px rgba(255,255,255,0.4);
+}
+
+/* Button */
+button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+
+  background: linear-gradient(45deg, #00c6ff, #0072ff);
+  color: white;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgba(0,114,255,0.6);
+}
+</style>
+
+
+</head>
+<body>
+
+<div class="form-container">
+
+<h2>Vote for Your Leader</h2>
+
+<form id="voteForm">
+
+  Name:
+  <input type="text" id="name" required>
+
+  Mobile:
+  <input type="text"
+         id="mobile"
+         required
+         pattern="[6-9]{1}[0-9]{9}"
+         maxlength="10"
+         title="Mobile number 10 digit hona chahiye aur 6-9 se start hona chahiye">
+
+  District:
+  <input type="text" id="district" required>
+
+  Candidate:
+  <select id="candidate" required>
+    <option value="">Loading candidates...</option>
+  </select>
+
+  <button type="submit">Submit Vote</button>
+
+</form>
+
+</div>
+
+<script>
+
+const scriptURL = "https://script.google.com/macros/s/AKfycbxjvvPUyq1nIiPKq0FIDJJyO1YickA0Q6k8OV0F4XHC-KFN2q5pdQFrGtupf2Uh7NsE/exec";
+
+// Load Candidates
+window.onload = function() {
+
+  fetch(scriptURL)
+  .then(response => response.json())
+  .then(data => {
+
+    let dropdown = document.getElementById("candidate");
+    dropdown.innerHTML = "<option value=''>Select Candidate</option>";
+
+    data.forEach(function(c) {
+      let option = document.createElement("option");
+      option.value = c.name;
+      option.textContent = c.name + " (" + c.party + ")";
+      dropdown.appendChild(option);
+    });
+
+  })
+  .catch(error => {
+    alert("Candidate load nahi ho raha.");
+  });
+
+};
+
+// Submit Vote
+document.getElementById("voteForm").addEventListener("submit", function(e){
+
+  e.preventDefault();
+
+  fetch(scriptURL, {
+    method: "POST",
+    body: JSON.stringify({
+      name: document.getElementById("name").value,
+      mobile: document.getElementById("mobile").value,
+      district: document.getElementById("district").value,
+      candidate: document.getElementById("candidate").value
+    })
+  })
+  .then(res => res.json())
+  .then(response => {
+
+    if(response.status === "success"){
+      alert("Vote Submitted Successfully");
+      document.getElementById("voteForm").reset();
+    }
+    else if(response.status === "already_exist"){
+      alert("Mobile number already exist.");
+    }
+    else if(response.status === "invalid_mobile"){
+      alert("Invalid mobile number.");
+    }
+    else{
+      alert("Something went wrong.");
+    }
+
+  });
+
+});
+
+</script>
+
+</body>
+</html>
+<head>
+    <link rel="stylesheet" href="oldstyle.css">
+
